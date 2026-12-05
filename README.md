@@ -6,14 +6,6 @@ Built for robotics competitions, embedded-systems learning and fire-safety demon
 
 ---
 
-## 📸 Demo
-
-> Photos of the robot and a demo video will be added here.
-
-<!-- ![Robot](docs/robot.jpg) -->
-
----
-
 ## ⚙️ Features
 
 - 🔥 Flame detection with a digital IR flame sensor
