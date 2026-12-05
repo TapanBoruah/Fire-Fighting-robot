@@ -1,124 +1,99 @@
-# 🔥 Fire Fighting Robot using Arduino
+# 🔥 Fire Fighting Robot
 
-This project is an **autonomous fire fighting robot** built using **Arduino**, **flame sensors**, **DC motors**, **a water pump**, and a **servo motor**.  
-The robot detects fire using flame sensors, moves toward the fire source, and extinguishes it using a water pump controlled through a servo-directed nozzle.
+An **autonomous Arduino robot** that drives forward, detects a flame with an IR flame sensor, stops, and puts the fire out with a water pump. A servo sweeps the nozzle from side to side to cover the flame.
 
-This robot is designed for **robotics competitions, embedded systems learning, and fire safety demonstrations**.
-
----
-
-# ⚙️ Features
-
-- 🔥 Automatic fire detection using flame sensors
-- 🚗 Robot moves toward the fire source
-- 💧 Water pump extinguishes the fire
-- 🎯 Servo motor controls water direction
-- 🤖 Autonomous firefighting behavior
-- 🛠 Simple and cost-effective design
+Built for robotics competitions, embedded-systems learning and fire-safety demonstrations.
 
 ---
 
-# 🧰 Components Used
+## 📸 Demo
 
-| Component | Description |
-|-----------|-------------|
-| Arduino Uno / Nano | Main microcontroller |
-| Flame Sensors | Detect fire or flame |
-| L298N Motor Driver | Controls DC motors |
-| DC Gear Motors | Robot movement |
-| Servo Motor | Controls water nozzle direction |
-| Mini Water Pump | Sprays water |
-| Battery | Power supply |
-| Chassis | Robot base |
+> Photos of the robot and a demo video will be added here.
+
+<!-- ![Robot](docs/robot.jpg) -->
 
 ---
 
-# 🔌 Wiring Diagram
+## ⚙️ Features
 
-## Flame Sensor → Arduino
-
-| Flame Sensor Pin | Arduino Pin |
-|------------------|-------------|
-| VCC | 5V |
-| GND | GND |
-| DO | Digital Pin 7 |
-
----
-
-## Servo Motor → Arduino
-
-| Servo Pin | Arduino Pin |
-|-----------|-------------|
-| VCC | 5V |
-| GND | GND |
-| Signal | Pin 9 |
+- 🔥 Flame detection with a digital IR flame sensor
+- 🚗 Drives forward on two DC gear motors through an L298N driver
+- 🛑 Stops automatically as soon as a flame is detected
+- 💧 Switches on a water pump through a relay or transistor
+- 🎯 Servo sweeps the nozzle between 60° and 120° to spread the water over the flame
+- 🖥️ Prints `Fire Detected` on the serial monitor (9600 baud) for debugging
 
 ---
 
-## Motor Driver (L298N) → Arduino
+## 🧰 Components
 
-| L298N Pin | Arduino Pin |
-|-----------|-------------|
-| IN1 | 8 |
-| IN2 | 9 |
-| IN3 | 10 |
-| IN4 | 11 |
-| ENA | 5 |
-| ENB | 6 |
-
-Motors connect to **OUT1, OUT2, OUT3, OUT4**.
-
----
-
-## Water Pump Connection
-
-| Component | Connection |
-|----------|-------------|
-| Pump Positive | Motor Driver Output |
-| Pump Negative | Ground |
-
-The pump activates when the robot detects fire.
+| Component | Purpose |
+|---|---|
+| Arduino Uno / Nano | Main controller |
+| IR flame sensor (digital output) | Detects the flame |
+| L298N motor driver | Drives the two DC motors |
+| 2 × DC gear motors + wheels | Movement |
+| Micro servo (e.g. SG90) | Aims the water nozzle |
+| Mini water pump + relay or transistor | Sprays water |
+| Battery pack | Power |
+| Chassis, water tank, tubing | Body and water system |
 
 ---
 
-# 🧠 Working Principle
+## 🔌 Wiring
 
-1. Flame sensors continuously scan the environment.
-2. When fire is detected, the Arduino determines the direction of the flame.
-3. The robot moves toward the fire source.
-4. Once close to the fire, the water pump activates.
-5. The servo motor adjusts the nozzle to spray water accurately on the flame.
+Pin numbers match `firefightingrobot.ino`.
 
----
+| Arduino pin | Connected to |
+|---|---|
+| D7 | Flame sensor `DO` |
+| D6 | Pump relay / transistor input |
+| D5 | Servo signal |
+| D8, D9 | L298N `IN1`, `IN2` (left motor) |
+| D10, D11 | L298N `IN3`, `IN4` (right motor) |
+| 5V / GND | Flame sensor and servo power |
 
-# 📂 Project Structure
-fire-fighting-robot
-│
-├── fire_robot.ino
-├── README.md
-
+Keep the L298N `ENA` / `ENB` jumpers on so both motors run at full speed. Power the pump and motors from the battery, not the Arduino 5V pin, and join all grounds.
 
 ---
 
-# ▶️ How to Run
+## 🧠 How it works
 
-1. Connect all components according to the wiring diagram.
-2. Upload the Arduino code to the Arduino board.
-3. Power the robot using a battery.
-4. Place a flame source (like a candle) in front of the robot.
-5. The robot will detect and extinguish the fire automatically.
+```
+            ┌───────────────┐
+            │ Read flame DO │◄─────────────────────┐
+            └──────┬────────┘                      │
+          no flame │ (HIGH)        flame (LOW)     │
+        ┌──────────┴────────┐   ┌─────────────────┴─────────────┐
+        │ Pump OFF          │   │ Stop motors, wait 0.5 s        │
+        │ Drive forward     │   │ Pump ON                        │
+        └───────────────────┘   │ Sweep nozzle 60° → 120° → 60°  │
+                                └────────────────────────────────┘
+```
+
+The flame sensor's digital output goes **LOW** when it sees a flame. While it stays LOW, the robot keeps spraying and sweeping. Once the flame is out, the output goes HIGH again, the pump turns off and the robot drives on.
 
 ---
 
-# 🚀 Applications
+## ▶️ Build and run
 
-- Robotics competitions
-- Fire safety demonstrations
-- Embedded systems learning
-- Autonomous robotics projects
+1. Wire everything as shown in the table above.
+2. Open `firefightingrobot.ino` in the Arduino IDE. It only needs the built-in `Servo` library.
+3. Select your board and port, then upload.
+4. Fill the water tank, power the robot and place a candle in its path.
+5. Turn the potentiometer on the flame sensor to set how far away it reacts.
 
 ---
 
-# 👨‍💻 Author
+## 🚀 Future work
 
-**Tapan Boruah**
+- Add left and right flame sensors so the robot can steer toward the fire
+- Add an ultrasonic sensor for obstacle avoidance
+- Use PWM on `ENA` / `ENB` for speed control
+- Add a water-level sensor and a buzzer alert
+
+---
+
+## 👤 Author
+
+**Tapan Boruah**, Mechanical Engineering, NIT Arunachal Pradesh · [GitHub](https://github.com/TapanBoruah) · [Portfolio](https://tapanboruah.vercel.app)
